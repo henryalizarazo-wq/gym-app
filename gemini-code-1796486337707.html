@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GymCore Pro</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  </style>
+</head>
+<body class="pb-28 select-none">
+
+  <!-- Barra Superior -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex justify-between items-center">
+    <div>
+      <h1 class="text-lg font-bold text-orange-500 tracking-tight">GymCore <span class="text-xs text-slate-400 font-normal">PPL Pro</span></h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="wakeLockBtn" onclick="toggleWakeLock()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+        ☀️ Pantalla: OFF
+      </button>
+      <button onclick="openBackupModal()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+        💾 Datos
+      </button>
+    </div>
+  </header>
+
+  <!-- Navegación Principal -->
+  <nav class="flex border-b border-slate-800 bg-slate-900 text-sm font-medium">
+    <button onclick="switchTab('train')" id="tab-train" class="flex-1 py-3 text-orange-500 border-b-2 border-orange-500">Entrenar</button>
+    <button onclick="switchTab('routines')" id="tab-routines" class="flex-1 py-3 text-slate-400">Rutinas / Editar</button>
+    <button onclick="switchTab('history')" id="tab-history" class="flex-1 py-3 text-slate-400">Historial</button>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main id="app-content" class="p-4 max-w-lg mx-auto"></main>
+
+  <!-- Temporizador Flotante de Descanso -->
+  <div id="restTimerBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-slate-800 border-t-2 border-orange-500 p-3 shadow-2xl">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div>
+        <div class="text-xs text-slate-400 uppercase tracking-wider">Descanso Activo</div>
+        <div id="timerDisplay" class="text-2xl font-mono font-bold text-orange-400">03:00</div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="adjustTimer(-15)" class="px-3 py-2 bg-slate-700 rounded-lg text-sm font-bold">-15s</button>
+        <button onclick="adjustTimer(30)" class="px-3 py-2 bg-slate-700 rounded-lg text-sm font-bold">+30s</button>
+        <button onclick="stopTimer()" class="px-4 py-2 bg-red-600/80 rounded-lg text-sm font-bold">Saltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Respaldo / Exportar -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-md space-y-4">
+      <h2 class="text-lg font-bold text-white">Gestión de Datos y Respaldo</h2>
+      <p class="text-xs text-slate-400">Tus entrenamientos viven en la memoria interna de este celular. Exporta una copia periódicamente.</p>
+      <button onclick="exportCSV()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-sm">📊 Descargar Excel (CSV)</button>
+      <button onclick="exportJSON()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold text-sm">📦 Descargar Copia Seguridad (JSON)</button>
+      <label class="block w-full py-3 bg-slate-800 border border-slate-600 rounded-xl font-bold text-sm text-center cursor-pointer">
+        📥 Restaurar Copia (JSON)
+        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+      </label>
+      <button onclick="closeBackupModal()" class="w-full py-2 text-slate-400 text-sm">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
